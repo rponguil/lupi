@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lupi"><meta name="robots" content="noindex">
+<title>Juegos con Lupi</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" href="icono.png">
+<meta name="theme-color" content="#bfe8ff">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:#bfe8ff;color:#1d2b53;font:500 19px/1.4 Fredoka,"Avenir Next",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 24px;text-align:center}
+.lupi{width:140px}h1{font-size:44px;line-height:1.05;margin:10px 0 4px}p{margin:0 0 22px}
+a{display:block;border-radius:28px;padding:24px 26px;margin-top:16px;text-align:left;color:inherit;text-decoration:none;box-shadow:inset 0 -7px 0 rgba(0,0,0,.12)}
+a b{display:block;font-size:32px;line-height:1.1}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="shine" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <symbol id="lupi" viewBox="0 0 120 124">
+    <ellipse cx="60" cy="118" rx="34" ry="5" fill="#1d2b53" opacity=".14"/>
+    <path d="M44 22 Q40 8 32 6" stroke="#1d2b53" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M76 22 Q80 8 88 6" stroke="#1d2b53" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="31" cy="6" r="5" fill="#ff5d73"/><circle cx="89" cy="6" r="5" fill="#3ccf91"/>
+    <path d="M14 64 Q14 18 60 18 Q106 18 106 64 Q106 112 60 112 Q14 112 14 64Z" fill="#ffd23f"/><path d="M14 64 Q14 18 60 18 Q106 18 106 64 Q106 112 60 112 Q14 112 14 64Z" fill="url(#shine)"/>
+    <path d="M20 80 Q30 108 60 110 Q90 108 100 80 Q90 100 60 102 Q30 100 20 80Z" fill="#e0a800" opacity=".35"/>
+    <ellipse cx="44" cy="56" rx="9" ry="11" fill="#fff"/><ellipse cx="76" cy="56" rx="9" ry="11" fill="#fff"/>
+    <circle cx="46" cy="58" r="5.5" fill="#1d2b53"/><circle cx="78" cy="58" r="5.5" fill="#1d2b53"/><circle cx="48" cy="55" r="1.8" fill="#fff"/><circle cx="80" cy="55" r="1.8" fill="#fff"/>
+    <ellipse cx="32" cy="76" rx="7" ry="4.5" fill="#ff8fa0" opacity=".8"/><ellipse cx="88" cy="76" rx="7" ry="4.5" fill="#ff8fa0" opacity=".8"/>
+    <path d="M48 80 Q60 92 72 80" stroke="#1d2b53" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </symbol>
+</defs></svg>
+<main><svg class="lupi" viewBox="0 0 120 124"><use href="#lupi"/></svg><h1>Juegos con Lupi</h1><p>¿A qué jugamos hoy?</p>
+<a href="tablas.html" style="background:#ffd23f"><b>Tablas</b>Multiplica y llena el álbum de stickers</a>
+<a href="figuras.html" style="background:#8fd9ff"><b>Figuras</b>Planas, en 3D y con geoplano</a>
+<a href="acertijos.html" style="background:#b9f0d6"><b>Acertijos</b>Piensa sin prisa, con pistas</a></main>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body></html>

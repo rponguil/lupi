@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Acertijos con Lupi</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" href="icono.png">
+<meta name="theme-color" content="#bfe8ff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmado y juguetón; aquí se piensa sin prisa, sin reloj.
+   IDEA: un libro de adivinanzas con Lupi pensando a tu lado; pistas que se destapan de a una.
+   PICTURE: el acertijo grande con su dibujo (balanzas, secuencias, figuras) y botones grandes.
+   COLOUR and TYPE: cielo #bfe8ff, sol #ffd23f, coral #ff5d73, menta #3ccf91, lila #d9cfff, tinta #1d2b53; Fredoka.
+   LAYOUT: una pantalla a la vez; el acertijo arriba, las respuestas debajo, las ayudas al final. */
+:root{color-scheme:light;--sky:#bfe8ff;--sky2:#e3f5ff;--sun:#ffd23f;--coral:#ff5d73;--mint:#3ccf91;--ink:#1d2b53;--soft:#5a6a94}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--sky);color:var(--ink);font:18px/1.45 Fredoka,"Avenir Next",system-ui,sans-serif;font-weight:500;overflow-x:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;min-height:100vh}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(16px,3vw,32px)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:24px;margin:0 0 10px;font-weight:700}
+.small{font-size:15px;color:var(--soft)}
+.hero{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.lupi{width:clamp(90px,13vw,130px);height:auto;flex:none}
+.bounce{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.bounce,.pop,.shk{animation:none!important}}
+.name{font:inherit;font-size:18px;padding:8px 14px;border-radius:14px;border:3px solid #fff;background:var(--sky2);color:var(--ink);width:220px;margin-top:8px}
+.stars{font-weight:600;background:#fff;border-radius:999px;padding:8px 16px;white-space:nowrap}
+.stars::before{content:"★ ";color:#f2b400}
+.panel{background:#fff;border-radius:28px;padding:clamp(18px,3vw,26px);margin-top:20px;box-shadow:0 6px 0 rgba(29,43,83,.12)}
+.next{display:flex;width:100%;align-items:center;gap:18px;background:var(--sun);border-radius:28px;padding:22px 24px;text-align:left;box-shadow:inset 0 -7px 0 #e0a800;margin-top:22px}
+.next .t{flex:1}.next b{font-size:32px;display:block;line-height:1.1}
+.next .go{width:96px;height:96px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;flex:none}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:18px}
+.cat{border-radius:24px;padding:16px 18px;text-align:left;display:flex;align-items:center;gap:14px;min-height:104px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.1)}
+.cat svg{width:58px;height:58px;flex:none}
+.cat b{font-size:22px;display:block;line-height:1.15}
+.cat span{font-size:15px}
+.cat .prog{display:block;font-size:14px;color:var(--soft);margin-top:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.pill{background:#fff;border-radius:999px;padding:10px 18px;min-height:48px;font-size:17px;box-shadow:0 3px 0 rgba(29,43,83,.12)}
+.btn{background:var(--ink);color:#fff;border-radius:18px;padding:12px 22px;font-size:19px;min-height:52px}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(29,43,83,.15)}
+.btn.hot{background:var(--coral)}.btn.sun{background:var(--sun);color:var(--ink)}
+.btn:disabled{opacity:.4}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.top .grow{flex:1}.top h1{font-size:32px}
+.back{background:#fff;border-radius:16px;padding:10px 18px;min-height:48px}
+.bubbles{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}
+.bub{background:#fff;border-radius:22px;padding:12px 8px;text-align:center;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 -5px 0 rgba(29,43,83,.1)}
+.bub b{font-size:34px;line-height:1}
+.bub .st{color:#f2b400;font-size:18px;letter-spacing:2px;min-height:24px}
+.bub .st.off{color:#c9d3e8}
+.bub.done{background:#e8fbf2}
+.dots{font-size:13px;color:var(--soft)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--soft);margin-bottom:12px}
+.card{background:#fff;border-radius:30px;padding:clamp(18px,3vw,28px)}
+.qrow{display:flex;gap:14px;align-items:flex-start}
+.qrow .lupi{width:84px}
+.q{font-size:clamp(22px,3vw,28px);font-weight:600;line-height:1.3;flex:1}
+.speak{background:var(--sky2);border-radius:16px;width:56px;height:56px;flex:none;display:flex;align-items:center;justify-content:center}
+.speak svg{width:30px;height:30px}
+.vis{margin:16px 0 4px;text-align:center}
+.emo{font-size:46px;letter-spacing:10px}
+.seq{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tok{min-width:64px;height:64px;padding:0 10px;border-radius:16px;background:var(--sky2);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700}
+.tok.qm{background:var(--sun);border:3px dashed var(--ink)}
+.raw{font-size:38px;letter-spacing:4px}
+.vis svg{width:100%;max-width:420px;height:auto}
+.bals{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.bals svg{max-width:360px;flex:1 1 300px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:18px}
+.opt{min-height:76px;border-radius:22px;background:var(--sky2);font-size:24px;font-weight:600;padding:10px 14px;box-shadow:inset 0 -5px 0 rgba(29,43,83,.12)}
+.opt.big{font-size:40px}
+.opt.right{background:var(--mint);color:#fff}
+.opt.wrong{background:#f1f3f8;color:#a8b2c8;text-decoration:line-through}
+.shk{animation:shake .4s}
+.fb{min-height:36px;font-size:22px;font-weight:600;margin-top:14px}
+.ok{color:#13996a}.bad{color:#d63a52}
+.hints{display:grid;gap:8px;margin-top:10px}
+.hint{background:#fff6d6;border-radius:16px;padding:10px 16px;font-size:19px}
+.hint b{color:#b07d00}
+.solved{background:#e8fbf2;border-radius:22px;padding:18px 20px;margin-top:16px}
+.solved .big-st{font-size:44px;color:#f2b400;letter-spacing:6px}
+.why{font-size:20px;margin:6px 0 0}
+.gate{max-width:440px;margin:40px auto;text-align:center}
+.gate input{font:inherit;font-size:32px;width:160px;text-align:center;padding:8px;border-radius:16px;border:3px solid var(--sky);margin:12px 0}
+.form{display:grid;gap:10px}
+.form label{font-size:15px;color:var(--soft)}
+.form input,.form textarea{font:inherit;font-size:17px;padding:10px 14px;border-radius:14px;border:2px solid #c9d8ef;background:#fff;color:var(--ink);width:100%}
+.form textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.next{flex-wrap:wrap}}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{padding:8px 6px;border-bottom:1px solid #e3eaf5;text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap}
+.mine{display:flex;gap:10px;align-items:flex-start;background:var(--sky2);border-radius:16px;padding:10px 14px;margin-top:8px}
+.mine div{flex:1}
+.x{background:#fff;border-radius:12px;padding:6px 12px;min-height:40px;color:#c0253e}
+.warn{background:#fff;border:2px solid var(--coral);color:#c0253e;border-radius:14px;padding:10px 16px;min-height:48px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="shine" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <symbol id="lupi" viewBox="0 0 120 124">
+    <ellipse cx="60" cy="118" rx="34" ry="5" fill="#1d2b53" opacity=".14"/>
+    <path d="M44 22 Q40 8 32 6" stroke="#1d2b53" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M76 22 Q80 8 88 6" stroke="#1d2b53" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="31" cy="6" r="5" fill="#ff5d73"/><circle cx="89" cy="6" r="5" fill="#3ccf91"/>
+    <path d="M14 64 Q14 18 60 18 Q106 18 106 64 Q106 112 60 112 Q14 112 14 64Z" fill="#ffd23f"/><path d="M14 64 Q14 18 60 18 Q106 18 106 64 Q106 112 60 112 Q14 112 14 64Z" fill="url(#shine)"/>
+    <path d="M20 80 Q30 108 60 110 Q90 108 100 80 Q90 100 60 102 Q30 100 20 80Z" fill="#e0a800" opacity=".35"/>
+    <ellipse cx="44" cy="56" rx="9" ry="11" fill="#fff"/><ellipse cx="76" cy="56" rx="9" ry="11" fill="#fff"/>
+    <ellipse cx="32" cy="76" rx="7" ry="4.5" fill="#ff8fa0" opacity=".8"/><ellipse cx="88" cy="76" rx="7" ry="4.5" fill="#ff8fa0" opacity=".8"/>
+  </symbol>
+</defs></svg>
+
+<!-- INICIO -->
+<section class="screen wrap" id="home">
+  <div class="hero">
+    <svg class="lupi bounce" viewBox="0 0 120 124"><use href="#lupi"/><circle cx="46" cy="58" r="5.5" fill="#1d2b53"/><circle cx="78" cy="58" r="5.5" fill="#1d2b53"/><path d="M48 80 Q60 92 72 80" stroke="#1d2b53" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+    <div><h1 id="hello">¡Hola!</h1><div class="small">Soy Lupi. ¿Pensamos juntas?</div>
+      <input class="name" id="name" placeholder="Escribe tu nombre" maxlength="16" autocomplete="off" aria-label="Tu nombre"></div>
+    <div style="flex:1"></div><span class="stars" id="starsHome">0</span>
+  </div>
+  <button class="next" id="goNext"><div class="t"><b>Sigue pensando</b><span id="nextTxt"></span></div><span class="go">¡Pensar!</span></button>
+  <div class="cats" id="cats"></div>
+  <div class="row"><button class="pill" id="goParents">Para papá y mamá</button><button class="pill" id="tSound">Voz: sí</button><a class="pill" href="index.html" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center">Otros juegos</a></div>
+</section>
+
+<!-- CATEGORÍA -->
+<section class="screen wrap" id="catScr" hidden>
+  <div class="top"><button class="back" data-home>← Inicio</button><h1 class="grow" id="catTitle"></h1><span class="stars" id="starsCat">0</span></div>
+  <div class="legend"><span>● fácil</span><span>●● medio</span><span>●●● difícil</span></div>
+  <div class="bubbles" id="bubbles"></div>
+</section>
+
+<!-- ACERTIJO -->
+<section class="screen wrap" id="puz" hidden>
+  <div class="top"><button class="back" id="pBack">← Volver</button><div class="grow small" id="pInfo"></div><span class="stars" id="starsPuz">0</span></div>
+  <div class="card">
+    <div class="qrow">
+      <svg class="lupi" viewBox="0 0 120 124"><use href="#lupi"/><g id="eyes"></g><path id="mouth" d="M50 84 Q60 80 70 86" stroke="#1d2b53" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <div class="q" id="pQ"></div>
+      <button class="speak" id="pSay" aria-label="Escuchar"><svg viewBox="0 0 30 30"><path d="M4 11h5l7-6v20l-7-6H4z" fill="#1d2b53"/><path d="M20 9q4 6 0 12M23 5q7 10 0 20" stroke="#1d2b53" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="vis" id="pVis"></div>
+    <div class="opts" id="pOpts"></div>
+    <div class="fb" id="pFb"></div>
+    <div class="hints" id="pHints"></div>
+    <div class="row" id="pHelp"><button class="btn sun" id="pHint">Pista</button><button class="btn alt" id="pGive">Me rindo: ver explicación</button></div>
+    <div id="pSolved"></div>
+  </div>
+</section>
+
+<!-- CANDADO -->
+<section class="screen wrap" id="gateScr" hidden>
+  <div class="top"><button class="back" data-home>← Inicio</button></div>
+  <div class="panel gate"><h2>Solo para adultos</h2><p>¿Cuánto es <b id="gateQ"></b>?</p>
+    <input id="gateIn" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Respuesta">
+    <div><button class="btn" id="gateGo">Entrar</button></div><p class="small" id="gateMsg"></p></div>
+</section>
+
+<!-- PADRES -->
+<section class="screen wrap" id="parents" hidden>
+  <div class="top"><button class="back" data-home>← Inicio</button><h1 class="grow">Para papá y mamá</h1></div>
+  <div class="panel" style="margin-top:0"><h2>Progreso</h2><table id="progTab"></table>
+    <p class="small" id="hardTxt"></p></div>
+  <div class="panel"><h2>Escribe tus propios acertijos</h2>
+    <p class="small">Aparecen para ella en «De papá y mamá». Si dejas vacías las otras opciones, la app le pide pensar la respuesta, decirla en voz alta y después mostrarla.</p>
+    <div class="form">
+      <label for="fQ">Pregunta</label><textarea id="fQ" maxlength="300" placeholder="¿Cuál es la hija de tu mamá y de tu papá que no es tu hermana?"></textarea>
+      <label for="fA">Respuesta correcta</label><input id="fA" maxlength="60" placeholder="Tú misma">
+      <div class="two"><div><label for="fO1">Otra opción (opcional)</label><input id="fO1" maxlength="60" placeholder="Tu prima"></div><div><label for="fO2">Otra opción (opcional)</label><input id="fO2" maxlength="60" placeholder="Tu tía"></div></div>
+      <label for="fH">Pista (opcional)</label><input id="fH" maxlength="140">
+      <label for="fE">Explicación (opcional)</label><textarea id="fE" maxlength="300"></textarea>
+      <div class="row" style="margin-top:4px"><button class="btn" id="fSave">Guardar acertijo</button><span id="fMsg" class="small"></span></div>
+    </div>
+    <div id="mineList"></div>
+  </div>
+  <div class="panel"><p class="small">El progreso se guarda solo en este iPad y en este navegador.</p>
+    <button class="warn" id="reset">Borrar el progreso</button>
+    <span id="resetAsk" hidden> ¿Seguro? Tus acertijos propios se conservan. <button class="warn" id="resetYes">Sí, borrar</button> <button class="pill" id="resetNo">No</button></span></div>
+</section>
+
+<script>
+const CATS=[
+ {id:'pal',n:'Trampas de palabras',s:'Lee con mucho cuidado',c:'#ffd23f'},
+ {id:'ord',n:'¿Quién es quién?',s:'Ordena y descubre',c:'#8fd9ff'},
+ {id:'pat',n:'¿Qué sigue?',s:'Encuentra el patrón',c:'#b9f0d6'},
+ {id:'bal',n:'Balanzas',s:'¿Qué pesa más?',c:'#d9cfff'},
+ {id:'oli',n:'Problemas de olimpiada',s:'Para pensar despacio',c:'#ffb3bf'}];
+const PZ=[
+/* ---- Trampas de palabras ---- */
+{c:'pal',d:1,q:'¿Cuál es la hija de tu mamá y de tu papá que no es tu hermana?',o:['Tu prima','Tu tía','Tú misma'],a:'Tú misma',
+ h:['Piensa en todas las hijas que tienen tus papás.','¿Tú eres hija de tu mamá y de tu papá?'],
+ ex:'Las hijas de tus papás son tus hermanas… ¡y tú! Tú eres su hija, pero no eres tu propia hermana.'},
+{c:'pal',d:1,q:'El papá de Ana tiene tres hijas: Lila, Lola y… ¿cómo se llama la tercera?',o:['Lula','Ana','Lela'],a:'Ana',
+ h:['Lee otra vez el comienzo.','¿De quién es el papá?'],
+ ex:'Es el papá de Ana, así que Ana también es su hija. Las tres son Lila, Lola y Ana.'},
+{c:'pal',d:1,q:'¿Qué pesa más: un kilo de plumas o un kilo de piedras?',o:['Las piedras','Las plumas','Pesan lo mismo'],a:'Pesan lo mismo',
+ h:['Fíjate en cuánto hay de cada cosa.','Las dos cosas pesan… ¡un kilo!'],
+ ex:'Los dos pesan un kilo. Las plumas ocupan mucho más espacio, pero pesan igual.'},
+{c:'pal',d:1,q:'Un gallo pone un huevo en la punta del techo. ¿Hacia qué lado se cae el huevo?',o:['A la izquierda','A la derecha','No hay huevo'],a:'No hay huevo',
+ h:['¿Quién pone los huevos en el gallinero?','Los gallos son los papás; las gallinas son las mamás.'],
+ ex:'¡Los gallos no ponen huevos! Los ponen las gallinas, así que no hay ningún huevo que se caiga.'},
+{c:'pal',d:1,q:'¿Qué tiene dientes pero no come?',o:['Un tiburón','Un peine','Un perro'],a:'Un peine',
+ h:['No es un animal.','Lo usas para peinarte.'],
+ ex:'El peine tiene «dientes», pero no come nada. El tiburón y el perro sí comen.'},
+{c:'pal',d:1,q:'¿Qué cosa se moja mientras seca?',o:['La toalla','El sol','El agua'],a:'La toalla',
+ h:['La usas después de bañarte.','Cuando te secas, ella queda mojada.'],
+ ex:'La toalla te seca a ti, y por eso ella se moja.'},
+{c:'pal',d:2,q:'Un pastor tiene 10 ovejas. Se escapan todas menos 4. ¿Cuántas ovejas le quedan?',o:['6','4','10'],a:'4',
+ h:['Lee despacio: «todas menos 4».','Las que NO se escaparon son…'],
+ ex:'Si se escaparon «todas menos 4», entonces 4 no se escaparon. Le quedan 4.'},
+{c:'pal',d:2,q:'En una carrera pasas al que va en segundo lugar. ¿En qué lugar quedas tú?',o:['Primero','Segundo','Tercero'],a:'Segundo',
+ h:['Al pasarlo, ocupas su lugar.','El que iba primero sigue adelante de ti.'],
+ ex:'Ocupas el lugar del que pasaste: el segundo. El primero sigue adelante.'},
+{c:'pal',d:2,q:'¿Cuántos meses del año tienen 28 días?',o:['1','6','Todos'],a:'Todos',
+ h:['No pregunta cuáles tienen SOLO 28 días.','¿Enero llega al día 28? ¿Y marzo?'],
+ ex:'Todos los meses llegan al día 28. Febrero se queda ahí (o en 29), pero los demás también tienen un día 28.'},
+{c:'pal',d:2,q:'Una niña tiene 3 hermanos. Cada hermano tiene 1 sola hermana. ¿Cuántos hijos hay en la familia?',o:['4','6','7'],a:'4',
+ h:['¿Quién es la hermana de cada hermano?','Es la misma niña para los tres.'],
+ ex:'La hermana de los 3 hermanos es la misma niña. Son 3 niños + 1 niña = 4 hijos.'},
+{c:'pal',d:3,q:'Hay 5 velas encendidas. Soplas y apagas 2. Al día siguiente, ¿cuántas velas quedan?',o:['3','2','5'],a:'2',
+ h:['¿Qué pasa con una vela que se queda encendida toda la noche?','Las encendidas se derriten hasta acabarse.'],
+ ex:'Las 3 que siguieron encendidas se derritieron toda. Las 2 que apagaste siguen ahí. Quedan 2.'},
+{c:'pal',d:3,q:'Si me nombras, desaparezco. ¿Qué soy?',o:['El silencio','Un fantasma','El viento'],a:'El silencio',
+ h:['Para nombrarme tienes que hablar.','Cuando hablas, ya no hay…'],
+ ex:'Al decir «silencio» haces ruido, ¡y el silencio desaparece!'},
+/* ---- ¿Quién es quién? ---- */
+{c:'ord',d:1,q:'Sofía es más alta que Tomás. Tomás es más alto que Lucas. ¿Quién es el más bajito?',o:['Sofía','Tomás','Lucas'],a:'Lucas',
+ h:['Ponlos en fila del más alto al más bajito.','Sofía, luego Tomás, luego…'],
+ ex:'De más alto a más bajito: Sofía, Tomás, Lucas. El más bajito es Lucas.'},
+{c:'ord',d:1,q:'Tengo una caja roja, una azul y una verde. El anillo no está en la roja. Tampoco está en la azul. ¿Dónde está el anillo?',vis:{emo:'🟥 🟦 🟩'},o:['En la roja','En la azul','En la verde'],a:'En la verde',
+ h:['Tacha las cajas donde NO está.','Solo queda una caja.'],
+ ex:'No está en la roja ni en la azul. La única que queda es la verde.'},
+{c:'ord',d:1,q:'Ana llegó antes que Beto. Carla llegó después que Beto. ¿Quién llegó primero?',o:['Ana','Beto','Carla'],a:'Ana',
+ h:['Beto está en el medio.','Ana llegó antes que Beto.'],
+ ex:'El orden es Ana, Beto, Carla. Ana llegó primero.'},
+{c:'ord',d:2,q:'Mía, Lía y Pía tienen una mascota cada una: un perro, un gato y un pez. Lía tiene el gato. Mía no tiene el perro. ¿Qué mascota tiene Mía?',vis:{emo:'🐶 🐱 🐟'},o:['El perro','El gato','El pez'],a:'El pez',
+ h:['El gato ya es de Lía.','A Mía le quedan el perro y el pez, pero el perro no es de ella.'],
+ ex:'Lía tiene el gato. Mía no tiene el perro, así que Mía tiene el pez. Y el perro es de Pía.'},
+{c:'ord',d:2,q:'Luis, Ana y Teo comen una fruta cada uno: una manzana, una pera y un plátano. Ana come la pera. Luis no come frutas amarillas. ¿Qué come Teo?',vis:{emo:'🍎 🍐 🍌'},o:['La manzana','La pera','El plátano'],a:'El plátano',
+ h:['¿Cuál fruta es amarilla?','Luis no come el plátano y Ana come la pera. ¿Qué come Luis?'],
+ ex:'Ana come la pera. Luis no come el plátano (es amarillo), así que come la manzana. A Teo le queda el plátano.'},
+{c:'ord',d:2,q:'En una fila hay 3 niños: Pedro, Juan y Sara. Pedro está en el medio. Juan no está al final. ¿Quién está al final?',o:['Pedro','Juan','Sara'],a:'Sara',
+ h:['Pedro ya tiene su lugar: el medio.','Si Juan no está al final, Juan está…'],
+ ex:'Pedro va en el medio. Juan no está al final, así que va adelante. Sara está al final.'},
+{c:'ord',d:2,q:'Doña Rosa tiene 3 perros. Tiene más gatos que perros, pero menos de 5 gatos. ¿Cuántos gatos tiene?',o:['3','4','5','6'],a:'4',
+ h:['Más gatos que perros: más de 3.','Más de 3 y menos de 5…'],
+ ex:'Tiene más de 3 gatos y menos de 5. El único número entre 3 y 5 es el 4.'},
+{c:'ord',d:2,q:'Pensé un número. Es mayor que 6, menor que 10 y es par. ¿Cuál es?',o:['7','8','9','10'],a:'8',
+ h:['Los números mayores que 6 y menores que 10 son 7, 8 y 9.','¿Cuál de ellos es par?'],
+ ex:'Entre 6 y 10 están 7, 8 y 9. El único par es el 8.'},
+{c:'ord',d:3,q:'Cuatro carros hacen una carrera. El amarillo llega primero. El rojo llega antes que el azul. El verde llega después que el azul. ¿Qué carro llega último?',vis:{emo:'🚕 🚗 🚙 🏁'},o:['El rojo','El azul','El verde','El amarillo'],a:'El verde',
+ h:['El amarillo es el primero. Ordena a los otros tres.','Rojo antes que azul, y azul antes que verde.'],
+ ex:'El orden es: amarillo, rojo, azul y verde. El verde llega último.'},
+{c:'ord',d:3,q:'Mi casa está entre la casa de Ana y la de Juan. La casa de Ana está al lado del parque. ¿Qué casa está más lejos del parque?',vis:{emo:'🌳 🏠 🏠 🏠'},o:['La de Ana','La mía','La de Juan'],a:'La de Juan',
+ h:['Dibuja: el parque, y al lado la casa de Ana.','Después de Ana va mi casa, y después…'],
+ ex:'El orden es: parque, casa de Ana, mi casa, casa de Juan. La de Juan es la más lejana.'},
+/* ---- ¿Qué sigue? ---- */
+{c:'pat',d:1,q:'¿Qué sigue?',vis:{seq:'🔴 🔵 🔴 🔵 🔴'},o:['🔴','🔵','🟢'],a:'🔵',
+ h:['Mira cómo se turnan los colores.','Rojo, azul, rojo, azul…'],ex:'Se van turnando: rojo, azul. Después del rojo viene el azul.'},
+{c:'pat',d:1,q:'¿Qué número sigue?',vis:{seq:'2 4 6 8'},o:['9','10','12'],a:'10',
+ h:['¿Cuánto sube de un número al otro?','Siempre suma 2.'],ex:'Cada número es 2 más que el anterior: 8 + 2 = 10.'},
+{c:'pat',d:1,q:'¿Qué sigue?',vis:{seq:'🍎 🍎 🍌 🍎 🍎 🍌 🍎'},o:['🍎','🍌','🍇'],a:'🍎',
+ h:['Busca el grupo que se repite.','Se repite: manzana, manzana, plátano.'],ex:'El grupo que se repite es 🍎🍎🍌. Después de una manzana viene otra manzana.'},
+{c:'pat',d:1,q:'¿Qué número sigue?',vis:{seq:'10 20 30'},o:['31','40','50'],a:'40',
+ h:['Cuenta de 10 en 10.','10, 20, 30…'],ex:'Va de 10 en 10: después del 30 viene el 40.'},
+{c:'pat',d:2,q:'¿Qué sigue?',vis:{seq:'🌑 🌓 🌕 🌑 🌓'},o:['🌑','🌓','🌕'],a:'🌕',
+ h:['La luna va creciendo y vuelve a empezar.','Oscura, mitad, llena…'],ex:'Se repite: luna oscura, media luna, luna llena. Después de la media luna viene la llena.'},
+{c:'pat',d:2,q:'¿Qué número sigue?',vis:{seq:'1 3 5 7'},o:['8','9','10'],a:'9',
+ h:['¿Cuánto sube cada vez?','Son los números impares.'],ex:'Sube de 2 en 2: 7 + 2 = 9. Son los impares.'},
+{c:'pat',d:2,q:'¿Hacia dónde apunta la siguiente flecha?',vis:{seq:'⬆️ ➡️ ⬇️ ⬅️ ⬆️'},o:['⬆️','➡️','⬇️','⬅️'],a:'➡️',
+ h:['La flecha va girando como las agujas del reloj.','Arriba, derecha, abajo, izquierda… y otra vez.'],ex:'La flecha gira un cuarto de vuelta cada vez. Después de arriba viene derecha.'},
+{c:'pat',d:2,q:'¿Qué número sigue?',vis:{seq:'1 1 2 2 3 3'},o:['3','4','5'],a:'4',
+ h:['Cada número aparece dos veces.','Después del 3, 3 viene…'],ex:'Cada número se repite dos veces y luego sube: 1, 1, 2, 2, 3, 3, 4.'},
+{c:'pat',d:2,q:'¿Qué número sigue?',vis:{seq:'20 18 16 14'},o:['12','13','10'],a:'12',
+ h:['Ahora los números bajan.','Cada vez resta 2.'],ex:'Va bajando de 2 en 2: 14 − 2 = 12.'},
+{c:'pat',d:3,q:'¿Qué grupo sigue?',vis:{seq:'⭐ · ⭐⭐ · ⭐⭐⭐ · ?',raw:true},o:['⭐⭐','⭐⭐⭐','⭐⭐⭐⭐'],a:'⭐⭐⭐⭐',
+ h:['Cuenta las estrellas de cada grupo.','1, 2, 3…'],ex:'Cada grupo tiene una estrella más: 1, 2, 3 y luego 4.'},
+{c:'pat',d:3,q:'¿Qué número sigue?',vis:{seq:'1 2 4 8'},o:['10','12','16'],a:'16',
+ h:['No suma siempre lo mismo.','Cada número es el doble del anterior.'],ex:'Cada número es el doble del anterior: 8 + 8 = 16.'},
+{c:'pat',d:3,q:'¿Qué sigue?',vis:{seq:'🐱 🐶 🐶 🐱 🐶 🐶 🐱 🐶'},o:['🐱','🐶','🐭'],a:'🐶',
+ h:['Busca el grupo que se repite.','Se repite: gato, perro, perro.'],ex:'El grupo es 🐱🐶🐶. Después de gato y perro viene otro perro.'},
+/* ---- Balanzas ---- */
+{c:'bal',d:1,q:'¿Qué pesa más: un plátano o una piña?',vis:{bal:[{L:'🍌🍌',R:'🍍',t:0}]},o:['El plátano','La piña','Pesan igual'],a:'La piña',
+ h:['La balanza está pareja: pesan lo mismo los dos lados.','Hacen falta 2 plátanos para igualar 1 piña.'],
+ ex:'Una piña pesa lo mismo que 2 plátanos. Entonces la piña pesa más que un solo plátano.'},
+{c:'bal',d:1,q:'Mira la balanza. ¿Cuántas manzanas pesan lo mismo que 2 sandías?',vis:{bal:[{L:'🍉',R:'🍎🍎🍎',t:0}]},o:['3','5','6'],a:'6',
+ h:['Una sandía pesa como 3 manzanas.','Dos sandías: 3 + 3.'],ex:'Una sandía = 3 manzanas. Dos sandías = 3 + 3 = 6 manzanas.'},
+{c:'bal',d:1,q:'¿Cuál pesa más?',vis:{bal:[{L:'🐘',R:'🐭',t:1}]},o:['🐘','🐭','Pesan igual'],a:'🐘',
+ h:['¿Qué lado de la balanza bajó?','El lado que baja es el más pesado.'],ex:'La balanza bajó del lado del elefante: él pesa más.'},
+{c:'bal',d:2,q:'¿Cuántos ratones pesan lo mismo que un perro?',vis:{bal:[{L:'🐶',R:'🐱🐱',t:0},{L:'🐱',R:'🐭🐭',t:0}]},o:['2','3','4'],a:'4',
+ h:['Un perro pesa como 2 gatos.','Cada gato pesa como 2 ratones.'],ex:'Perro = 2 gatos, y cada gato = 2 ratones. Entonces perro = 2 + 2 = 4 ratones.'},
+{c:'bal',d:2,q:'Cada 🧱 pesa 1 kilo. ¿Cuánto pesa la caja?',vis:{bal:[{L:'📦🧱🧱',R:'🧱🧱🧱🧱🧱',t:0}]},o:['2 kilos','3 kilos','5 kilos'],a:'3 kilos',
+ h:['Si quitas 2 ladrillos de cada lado, sigue pareja.','Quedan: la caja de un lado y 3 ladrillos del otro.'],
+ ex:'Quita 2 ladrillos de cada lado: queda la caja contra 3 ladrillos. La caja pesa 3 kilos.'},
+{c:'bal',d:2,q:'¿Cuántos triángulos pesan lo mismo que un círculo?',vis:{bal:[{L:'🔵🔵',R:'🔺🔺🔺🔺',t:0}]},o:['1','2','4'],a:'2',
+ h:['2 círculos pesan como 4 triángulos.','Reparte los 4 triángulos entre los 2 círculos.'],ex:'Si 2 círculos = 4 triángulos, entonces 1 círculo = 2 triángulos.'},
+{c:'bal',d:3,q:'¿Cuál es la fruta más pesada?',vis:{bal:[{L:'🍎',R:'🍓',t:1},{L:'🍊',R:'🍎',t:1}]},o:['🍓','🍎','🍊'],a:'🍊',
+ h:['La manzana pesa más que la fresa.','La naranja pesa más que la manzana.'],ex:'Fresa < manzana < naranja. La naranja es la más pesada.'},
+{c:'bal',d:3,q:'¿Cuántas manzanas pesan lo mismo que una sandía?',vis:{bal:[{L:'🍉',R:'🍍🍍',t:0},{L:'🍍',R:'🍎🍎🍎',t:0}]},o:['3','5','6'],a:'6',
+ h:['La sandía pesa como 2 piñas.','Y cada piña como 3 manzanas.'],ex:'Sandía = 2 piñas = 3 + 3 manzanas = 6 manzanas.'},
+{c:'bal',d:3,q:'¿Cuántas fresas pesan lo mismo que una pera?',vis:{bal:[{L:'🍐🍓',R:'🍓🍓🍓🍓',t:0}]},o:['3','4','5'],a:'3',
+ h:['Quita una fresa de cada lado.','Queda la pera contra las fresas que sobran.'],ex:'Si quitas una fresa de cada lado, queda la pera contra 3 fresas. La pera pesa como 3 fresas.'},
+/* ---- Olimpiada ---- */
+{c:'oli',d:1,q:'Para cortar una cinta en 4 pedazos, ¿cuántos cortes necesitas?',vis:{svg:'cinta'},o:['3','4','5'],a:'3',
+ h:['Prueba con algo más fácil: para 2 pedazos, ¿cuántos cortes?','Siempre hace falta un corte menos que los pedazos.'],
+ ex:'Con 1 corte tienes 2 pedazos, con 2 cortes 3 pedazos, con 3 cortes 4 pedazos.'},
+{c:'oli',d:1,q:'Hay 6 pájaros en un árbol. Llegan 3 más y luego se van 4. ¿Cuántos pájaros quedan?',o:['4','5','6'],a:'5',
+ h:['Primero: 6 + 3.','Son 9 pájaros. Luego se van 4.'],ex:'6 + 3 = 9 pájaros. Se van 4: 9 − 4 = 5.'},
+{c:'oli',d:1,q:'Pensé un número. Le sumé 3 y me dio 10. ¿Qué número pensé?',o:['7','10','13'],a:'7',
+ h:['Piensa al revés: deshaz lo que hice.','Si sumé 3, para volver atrás resto 3.'],ex:'Al revés: 10 − 3 = 7. Comprobamos: 7 + 3 = 10.'},
+{c:'oli',d:1,q:'¿Cuántos cuadrados ves en el dibujo?',vis:{svg:'cuad'},o:['4','5','6'],a:'5',
+ h:['Cuenta los cuadrados pequeños.','¿Y el cuadrado grande de afuera?'],ex:'Hay 4 cuadrados pequeños y 1 grande que los rodea: 4 + 1 = 5.'},
+{c:'oli',d:2,q:'Si hoy es lunes, ¿qué día será dentro de 8 días?',o:['Lunes','Martes','Miércoles'],a:'Martes',
+ h:['Dentro de 7 días vuelve a ser lunes.','Y un día después…'],ex:'En 7 días vuelve a ser lunes. Un día más: martes.'},
+{c:'oli',d:2,q:'En un corral hay gallinas y conejos. Cuento 3 cabezas y 8 patas. ¿Cuántos conejos hay?',vis:{emo:'🐔 🐰'},o:['1','2','3'],a:'1',
+ h:['Si las 3 fueran gallinas, ¿cuántas patas habría?','Serían 6 patas. Cada conejo tiene 2 patas más que una gallina.'],
+ ex:'3 gallinas tendrían 6 patas. Faltan 2 patas, y un conejo tiene 2 más que una gallina: 1 conejo y 2 gallinas (4 + 2 + 2 = 8).'},
+{c:'oli',d:2,q:'En una fila, Lupi es el tercero contando desde adelante y el tercero contando desde atrás. ¿Cuántos hay en la fila?',o:['5','6','7'],a:'5',
+ h:['Dibuja a Lupi y pon 2 delante.','Ahora pon 2 detrás de Lupi.'],ex:'2 delante + Lupi + 2 detrás = 5.'},
+{c:'oli',d:2,q:'Tengo el doble de canicas que mi hermano. Juntos tenemos 9. ¿Cuántas canicas tengo yo?',o:['3','6','9'],a:'6',
+ h:['Si mi hermano tiene un montón, yo tengo dos montones iguales.','Son 3 montones iguales en total: 9 repartido en 3.'],ex:'Mi hermano tiene 3 y yo el doble, 6. Juntos: 3 + 6 = 9.'},
+{c:'oli',d:2,q:'¿Cuántos triángulos ves en el dibujo?',vis:{svg:'tri2'},o:['2','3','4'],a:'3',
+ h:['Cuenta los 2 triángulos pequeños.','¿Hay otro triángulo más grande?'],ex:'Hay 2 triángulos pequeños y 1 grande que los contiene: 3 en total.'},
+{c:'oli',d:3,q:'Una rana está abajo de una escalera de 5 escalones. Cada salto sube 2 escalones, pero luego resbala 1. ¿Cuántos saltos necesita para llegar arriba?',vis:{svg:'escalera'},o:['3','4','5'],a:'4',
+ h:['Sigue a la rana salto por salto.','Cuando llega arriba ya no resbala.'],
+ ex:'Salto 1: llega al 2 y resbala al 1. Salto 2: al 3 y resbala al 2. Salto 3: al 4 y resbala al 3. Salto 4: ¡llega al 5! Son 4 saltos.'},
+{c:'oli',d:3,q:'Tengo 3 fichas que suman 7 puntos. Solo hay fichas de 1, 2 y 5 puntos. ¿Qué fichas tengo?',o:['5, 1 y 1','2, 2 y 2','5 y 2'],a:'5, 1 y 1',
+ h:['Tienen que ser exactamente 3 fichas.','Suma cada opción y cuenta cuántas fichas tiene.'],
+ ex:'5 + 1 + 1 = 7 con 3 fichas. 2 + 2 + 2 da 6, y «5 y 2» son solo 2 fichas.'},
+{c:'oli',d:3,q:'Mi edad y la de mi hermana suman 10 años. Yo tengo 2 años más que ella. ¿Cuántos años tengo?',o:['5','6','8'],a:'6',
+ h:['Prueba con cada opción.','Si yo tengo 6, ella tiene 4. ¿Suman 10?'],ex:'Yo tengo 6 y ella 4: 6 + 4 = 10, y 6 es 2 más que 4.'},
+{c:'oli',d:3,q:'Un ladrillo pesa 1 kilo más medio ladrillo. ¿Cuánto pesa un ladrillo entero?',o:['1 kilo y medio','2 kilos','3 kilos'],a:'2 kilos',
+ h:['Un ladrillo = medio ladrillo + medio ladrillo.','Entonces la otra mitad pesa 1 kilo.'],ex:'Medio ladrillo pesa 1 kilo, así que el ladrillo entero pesa 1 + 1 = 2 kilos.'},
+{c:'oli',d:3,q:'¿Cuántos triángulos ves en el dibujo?',vis:{svg:'tri3'},o:['3','5','6'],a:'6',
+ h:['Hay 3 triángulos pequeños.','Busca también triángulos hechos de 2 pequeños, y el grande.'],
+ ex:'3 pequeños + 2 medianos (de dos en dos) + 1 grande = 6 triángulos.'}
+];
+PZ.forEach(p=>{let h=0;for(const ch of p.q+JSON.stringify(p.vis||"")+p.a)h=(h*31+ch.codePointAt(0))>>>0;p.id=p.c+"_"+h.toString(36)});
+
+{
+const KEY='acertijos_lupi_v1';
+let S={name:'',stars:0,sound:true,res:{},mine:[]};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&typeof r==='object')S=Object.assign(S,r)}catch(e){}
+if(!S.res||typeof S.res!=='object')S.res={};if(!Array.isArray(S.mine))S.mine=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MINE={id:'mio',n:'De papá y mamá',s:'Acertijos hechos en casa',c:'#ffffff'};
+const ICON={
+ pal:'<svg viewBox="0 0 60 60"><path d="M8 10h44a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H26l-10 10v-10H8a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z" fill="#1d2b53"/><text x="30" y="35" text-anchor="middle" font-size="24" font-weight="700" fill="#ffd23f" font-family="Fredoka,sans-serif">?!</text></svg>',
+ ord:'<svg viewBox="0 0 60 60"><rect x="6" y="34" width="13" height="22" rx="3" fill="#1d2b53"/><rect x="24" y="22" width="13" height="34" rx="3" fill="#1d2b53"/><rect x="42" y="8" width="13" height="48" rx="3" fill="#1d2b53"/></svg>',
+ pat:'<svg viewBox="0 0 60 60"><circle cx="10" cy="30" r="8" fill="#ff5d73"/><circle cx="30" cy="30" r="8" fill="#1d2b53"/><circle cx="50" cy="30" r="8" fill="none" stroke="#1d2b53" stroke-width="3" stroke-dasharray="4 3"/></svg>',
+ bal:'<svg viewBox="0 0 60 60"><path d="M30 10v40M18 54h24" stroke="#1d2b53" stroke-width="4" stroke-linecap="round"/><path d="M8 18h44" stroke="#1d2b53" stroke-width="4" stroke-linecap="round"/><path d="M2 32a10 5 0 0 0 20 0zM38 32a10 5 0 0 0 20 0z" fill="#1d2b53"/><path d="M8 18l-6 14M8 18l14 14M52 18l-14 14M52 18l6 14" stroke="#1d2b53" stroke-width="1.5"/></svg>',
+ oli:'<svg viewBox="0 0 60 60"><path d="M18 4h24l-6 18H24z" fill="#ff5d73"/><circle cx="30" cy="38" r="18" fill="#1d2b53"/><path d="M30 26l3.5 7.5 8 .8-6 5.3 1.8 8L30 43.5l-7.3 4.1 1.8-8-6-5.3 8-.8z" fill="#ffd23f"/></svg>',
+ mio:'<svg viewBox="0 0 60 60"><path d="M30 52S6 38 6 21a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 17-24 31-24 31z" fill="#ff5d73"/></svg>'};
+
+/* voz */
+const canSpeak='speechSynthesis' in window;let voice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^es[-_](MX|US|419|EC|CO|AR)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}catch(e){}}
+if(canSpeak){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function say(t,force){if((!S.sound&&!force)||!canSpeak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:'es-MX';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+let ac=null;
+function tone(ok){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'&&ac.resume){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}const t=ac.currentTime;(ok?[523,659,784]:[330,262]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+i*.11;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.3);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+.32)})}catch(e){}}
+const EYES={think:'<circle cx="49" cy="53" r="5.5" fill="#1d2b53"/><circle cx="81" cy="53" r="5.5" fill="#1d2b53"/>',happy:'<path d="M38 58 Q44 50 50 58M70 58 Q76 50 82 58" stroke="#1d2b53" stroke-width="4" fill="none" stroke-linecap="round"/>',plain:'<circle cx="46" cy="58" r="5.5" fill="#1d2b53"/><circle cx="78" cy="58" r="5.5" fill="#1d2b53"/>'};
+const MOUTH={think:'M50 84 Q60 80 70 86',happy:'M46 78 Q60 98 74 78',plain:'M48 80 Q60 92 72 80'};
+function mood(m){$('eyes').innerHTML=EYES[m];$('mouth').setAttribute('d',MOUTH[m])}
+
+/* datos */
+function allCats(){return S.mine.length?CATS.concat([MINE]):CATS}
+function listOf(c){return c==='mio'?S.mine.map(m=>Object.assign({c:'mio',d:0},m)):PZ.filter(p=>p.c===c)}
+const best=id=>S.res[id]?S.res[id].st:-1;
+const isSolved=id=>best(id)>0;
+function globalOrder(){const pos={};CATS.forEach(c=>{PZ.filter(p=>p.c===c.id).forEach((p,i)=>pos[p.id]=i)});
+  return PZ.slice().sort((a,b)=>a.d-b.d||pos[a.id]-pos[b.id]||CATS.findIndex(c=>c.id===a.c)-CATS.findIndex(c=>c.id===b.c))}
+function nextGlobal(){return globalOrder().find(p=>!isSolved(p.id)&&!(S.res[p.id]&&S.res[p.id].st===0))||globalOrder().find(p=>!isSolved(p.id))||null}
+
+/* navegación */
+function show(id){document.querySelectorAll('.screen').forEach(s=>{s.hidden=s.id!==id});window.scrollTo(0,0)}
+function stars(){['starsHome','starsCat','starsPuz'].forEach(i=>$(i).textContent=S.stars)}
+function home(){if(canSpeak)try{speechSynthesis.cancel()}catch(e){}renderHome();show('home')}
+document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',home));
+const DN=['','fácil','medio','difícil'];
+function renderHome(){$('hello').textContent=S.name?'¡Hola, '+S.name+'!':'¡Hola!';$('name').value=S.name;$('tSound').textContent='Voz: '+(S.sound?'sí':'no');
+  const n=nextGlobal();$('nextTxt').textContent=n?CATS.find(c=>c.id===n.c).n+' · '+DN[n.d]:'¡Resolviste todos! Pide a papá o mamá acertijos nuevos.';$('goNext').disabled=!n;
+  $('cats').innerHTML=allCats().map(c=>{const L=listOf(c.id),done=L.filter(p=>isSolved(p.id)).length;
+    return '<button class="cat" data-c="'+c.id+'" style="background:'+c.c+'">'+ICON[c.id]+'<div><b>'+c.n+'</b><span>'+c.s+'</span><span class="prog">'+done+' de '+L.length+' resueltos</span></div></button>'}).join('');stars()}
+$('name').addEventListener('input',e=>{S.name=e.target.value.trim().slice(0,16);save();$('hello').textContent=S.name?'¡Hola, '+S.name+'!':'¡Hola!'});
+$('tSound').addEventListener('click',()=>{S.sound=!S.sound;save();renderHome();if(S.sound)say('Hola')});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)openCat(b.dataset.c)});
+$('goNext').addEventListener('click',()=>{const n=nextGlobal();if(n)openPuz(n,'global')});
+
+let curCat='pal';
+function openCat(c){curCat=c;const C=allCats().find(x=>x.id===c);$('catTitle').textContent=C.n;
+  $('bubbles').innerHTML=listOf(c).map((p,i)=>{const b=best(p.id);const st=b>0?'★'.repeat(b)+'<span style="color:#c9d3e8">'+'★'.repeat(3-b)+'</span>':'';
+    return '<button class="bub'+(b>0?' done':'')+'" data-i="'+i+'"><b>'+(i+1)+'</b><span class="dots">'+(p.d?'●'.repeat(p.d):'')+'</span><span class="st'+(b>0?'':' off')+'">'+(st||(b===0?'visto':'★★★'))+'</span></button>'}).join('');
+  stars();show('catScr')}
+$('bubbles').addEventListener('click',e=>{const b=e.target.closest('.bub');if(b)openPuz(listOf(curCat)[+b.dataset.i],'cat')});
+
+/* dibujos */
+function balSVG(b){const n=Math.max([...b.L].length,[...b.R].length);const a=b.t?0.2*b.t:0,cx=180,cy=46,H=115;
+  const lx=cx-H*Math.cos(a),ly=cy+H*Math.sin(a),rx=cx+H*Math.cos(a),ry=cy-H*Math.sin(a);
+  const fs=n<=2?34:n<=3?30:n<=4?25:21;
+  const pan=(x,y,t)=>'<path d="M'+x+' '+y+' L'+(x-48)+' '+(y+62)+' M'+x+' '+y+' L'+(x+48)+' '+(y+62)+'" stroke="#8a97b8" stroke-width="2"/><path d="M'+(x-56)+' '+(y+62)+' a56 14 0 0 0 112 0z" fill="#1d2b53"/><text x="'+x+'" y="'+(y+56)+'" text-anchor="middle" font-size="'+fs+'">'+t+'</text>';
+  return '<svg viewBox="0 0 360 200"><path d="M'+cx+' '+cy+' L'+(cx-26)+' 188 L'+(cx+26)+' 188Z" fill="#c9d3e8"/><rect x="'+(cx-60)+'" y="186" width="120" height="10" rx="5" fill="#9fb0cf"/>'+
+    '<line x1="'+lx+'" y1="'+ly+'" x2="'+rx+'" y2="'+ry+'" stroke="#1d2b53" stroke-width="8" stroke-linecap="round"/><circle cx="'+cx+'" cy="'+cy+'" r="9" fill="#ffd23f" stroke="#1d2b53" stroke-width="3"/>'+pan(lx,ly,b.L)+pan(rx,ry,b.R)+'</svg>'}
+const SVGS={
+ cuad:'<svg viewBox="0 0 240 240" style="max-width:240px"><rect x="20" y="20" width="200" height="200" fill="#e3f5ff" stroke="#1d2b53" stroke-width="6"/><path d="M120 20V220M20 120H220" stroke="#1d2b53" stroke-width="6"/></svg>',
+ tri2:'<svg viewBox="0 0 300 240" style="max-width:300px"><path d="M150 20 L280 220 L20 220Z" fill="#fff1c2" stroke="#1d2b53" stroke-width="6" stroke-linejoin="round"/><path d="M150 20 V220" stroke="#1d2b53" stroke-width="6"/></svg>',
+ tri3:'<svg viewBox="0 0 300 240" style="max-width:300px"><path d="M150 20 L280 220 L20 220Z" fill="#ffe0e6" stroke="#1d2b53" stroke-width="6" stroke-linejoin="round"/><path d="M150 20 L107 220 M150 20 L193 220" stroke="#1d2b53" stroke-width="6"/></svg>',
+ cinta:'<svg viewBox="0 0 400 90" style="max-width:400px"><rect x="10" y="25" width="95" height="40" fill="#ff5d73"/><rect x="105" y="25" width="95" height="40" fill="#ffd23f"/><rect x="200" y="25" width="95" height="40" fill="#3ccf91"/><rect x="295" y="25" width="95" height="40" fill="#2fb4ff"/><text x="200" y="88" text-anchor="middle" font-size="15" fill="#5a6a94" font-family="Fredoka,sans-serif">4 pedazos de colores</text></svg>',
+ escalera:'<svg viewBox="0 0 360 240" style="max-width:360px"><path d="M14 220 H70 V185 H120 V150 H170 V115 H220 V80 H270 V45 H330 V220Z" fill="#e3f5ff" stroke="#1d2b53" stroke-width="5" stroke-linejoin="round"/><g font-size="20" font-weight="700" fill="#5a6a94" font-family="Fredoka,sans-serif" text-anchor="middle"><text x="95" y="208">1</text><text x="145" y="173">2</text><text x="195" y="138">3</text><text x="245" y="103">4</text><text x="300" y="68">5</text><text x="300" y="32" fill="#e0a800">★</text></g><text x="40" y="214" font-size="38" text-anchor="middle">🐸</text></svg>'};
+function visHTML(v){if(!v)return '';
+  if(v.emo)return '<div class="emo">'+v.emo+'</div>';
+  if(v.seq&&v.raw)return '<div class="raw">'+v.seq+'</div>';
+  if(v.seq)return '<div class="seq">'+v.seq.split(' ').map(t=>'<span class="tok">'+t+'</span>').join('')+'<span class="tok qm">?</span></div>';
+  if(v.bal)return '<div class="bals">'+v.bal.map(balSVG).join('')+'</div>';
+  if(v.svg)return SVGS[v.svg]||'';return ''}
+
+/* jugar */
+let P=null;
+function openPuz(p,from){P={p:p,from:from,hints:0,wrong:0,done:false,gave:false};mood('think');
+  const L=p.c==='mio'?S.mine:PZ.filter(x=>x.c===p.c),idx=p.c==='mio'?S.mine.findIndex(m=>m.id===p.id):L.indexOf(p);
+  const C=allCats().find(c=>c.id===p.c);$('pInfo').textContent=C.n+' · acertijo '+(idx+1)+' de '+L.length+(p.d?' · '+DN[p.d]:'');
+  $('pQ').textContent=p.q;$('pVis').innerHTML=visHTML(p.vis);$('pFb').textContent='';$('pHints').innerHTML='';$('pSolved').innerHTML='';
+  const opts=(p.o||[]).filter(Boolean);
+  if(opts.length<2){P.self=true;$('pOpts').innerHTML='<button class="opt" id="selfShow" style="grid-column:1/-1">Ya lo pensé: ver la respuesta</button>'}
+  else{P.self=false;const big=opts.every(o=>[...o].length<=4&&!/[a-záéíóúñ]/i.test(o));
+    $('pOpts').innerHTML=shuffle(opts.slice()).map(o=>'<button class="opt'+(big?' big':'')+'" data-v="'+esc(o)+'">'+esc(o)+'</button>').join('')}
+  const nh=(p.h||[]).filter(Boolean).length;$('pHint').hidden=!nh;$('pHint').disabled=false;$('pHint').textContent=nh?'Pista ('+nh+')':'Pista';
+  $('pGive').hidden=P.self;$('pHelp').hidden=false;
+  stars();show('puz');say(p.q)}
+$('pSay').addEventListener('click',()=>say(P.p.q,true));
+$('pBack').addEventListener('click',()=>{if(P&&P.from==='cat')openCat(P.p.c);else home()});
+$('pOpts').addEventListener('click',e=>{if(!P||P.done)return;
+  if(e.target.closest('#selfShow')){selfReveal();return}
+  const b=e.target.closest('.opt');if(!b||b.disabled)return;
+  if(b.dataset.v===P.p.a){b.classList.add('right');solve()}
+  else{P.wrong++;b.classList.add('wrong');b.disabled=true;b.classList.add('shk');tone(false);
+    const m=P.wrong===1?'Mmm, no es esa. ¡Piénsalo otra vez!':'Tampoco. ¿Quieres una pista?';$('pFb').innerHTML='<span class="bad">'+m+'</span>';say(m)}});
+$('pHint').addEventListener('click',()=>{const h=(P.p.h||[]).filter(Boolean);if(P.hints>=h.length)return;
+  const t=h[P.hints];P.hints++;$('pHints').insertAdjacentHTML('beforeend','<div class="hint pop"><b>Pista '+P.hints+':</b> '+esc(t)+'</div>');say(t);
+  const left=h.length-P.hints;$('pHint').textContent=left?'Otra pista ('+left+')':'Sin más pistas';$('pHint').disabled=!left});
+$('pGive').addEventListener('click',()=>{P.gave=true;reveal(0)});
+function starsFor(){if(P.gave)return 0;const c=P.hints+P.wrong;return c===0?3:c===1?2:1}
+function solve(){tone(true);reveal(starsFor())}
+function reveal(st){P.done=true;$('pHelp').hidden=true;
+  document.querySelectorAll('#pOpts .opt').forEach(o=>{o.disabled=true;if(o.dataset.v===P.p.a)o.classList.add('right')});
+  const id=P.p.id,old=best(id);if(st>old){S.stars+=Math.max(0,st-Math.max(0,old));S.res[id]={st:st}}else if(old<0)S.res[id]={st:st};save();stars();
+  mood(st?'happy':'plain');
+  const head=st?['','¡Lo resolviste!','¡Muy bien pensado!','¡Genial! Sin ayuda.'][st]:'La respuesta es: '+esc(P.p.a);
+  const ex=P.p.ex?'<p class="why"><b>¿Por qué?</b> '+esc(P.p.ex)+'</p>':'';
+  $('pFb').innerHTML='';
+  $('pSolved').innerHTML='<div class="solved pop">'+(st?'<div class="big-st">'+'★'.repeat(st)+'</div>':'')+'<h2 style="margin:4px 0">'+head+'</h2>'+ex+
+    (st===0?'<p class="small">Puedes volver a intentarlo otro día para ganar estrellas.</p>':'')+
+    '<div class="row"><button class="btn hot" id="pNext">Siguiente acertijo</button><button class="btn alt" id="pOut">Volver</button></div></div>';
+  say((st?(S.name&&st===3?S.name+', ':'')+head.replace(/<[^>]+>/g,''):'La respuesta es '+P.p.a)+'. '+(P.p.ex||''));
+  $('pNext').addEventListener('click',goNextPuz);$('pOut').addEventListener('click',()=>$('pBack').click())}
+function selfReveal(){$('pOpts').innerHTML='<div class="opt right" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center">'+esc(P.p.a)+'</div>';
+  $('pHelp').hidden=true;$('pFb').innerHTML='¿Acertaste?';say('La respuesta es '+P.p.a+'. ¿Acertaste?');
+  $('pSolved').innerHTML='<div class="row"><button class="btn" id="sYes">¡Sí!</button><button class="btn alt" id="sNo">No</button></div>';
+  $('sYes').addEventListener('click',()=>{$('pFb').innerHTML='';P.gave=false;tone(true);reveal(starsFor())});
+  $('sNo').addEventListener('click',()=>{$('pFb').innerHTML='';P.gave=true;reveal(0)})}
+function goNextPuz(){if(P.from==='global'){const n=nextGlobal();if(n)openPuz(n,'global');else home();return}
+  const L=listOf(P.p.c),i=L.findIndex(x=>x.id===P.p.id);const n=L.slice(i+1).find(x=>!isSolved(x.id))||L.find(x=>!isSolved(x.id));
+  if(n&&n.id!==P.p.id)openPuz(n,'cat');else openCat(P.p.c)}
+
+/* candado y padres */
+let gateA=0;
+$('goParents').addEventListener('click',()=>{const a=12+rnd(8),b=3+rnd(6);gateA=a*b;$('gateQ').textContent=a+' × '+b;$('gateIn').value='';$('gateMsg').textContent='';show('gateScr')});
+function tryGate(){if(+$('gateIn').value===gateA){renderParents();show('parents')}else $('gateMsg').textContent='No es correcto.'}
+$('gateGo').addEventListener('click',tryGate);$('gateIn').addEventListener('keydown',e=>{if(e.key==='Enter')tryGate()});
+function renderParents(){$('reset').hidden=false;$('resetAsk').hidden=true;
+  $('progTab').innerHTML='<tr><th>Tipo</th><th class="n">Resueltos</th><th class="n">Sin ayuda</th></tr>'+allCats().map(c=>{const L=listOf(c.id);
+    return '<tr><td>'+c.n+'</td><td class="n">'+L.filter(p=>isSolved(p.id)).length+' de '+L.length+'</td><td class="n">'+L.filter(p=>best(p.id)===3).length+'</td></tr>'}).join('');
+  const hard=PZ.filter(p=>best(p.id)===0||best(p.id)===1);
+  $('hardTxt').textContent=hard.length?'Le costaron (buenos para conversar juntos): '+hard.slice(0,6).map(p=>'«'+p.q.slice(0,50)+(p.q.length>50?'…':'')+(p.vis&&p.vis.seq?' '+p.vis.seq:'')+'»').join(' · '):'Cuando un acertijo le cueste mucho, aparecerá aquí para que lo conversen juntos.';
+  $('mineList').innerHTML=S.mine.length?'<h2 style="margin-top:18px">Tus acertijos ('+S.mine.length+')</h2>'+S.mine.map((m,i)=>'<div class="mine"><div><b>'+esc(m.q)+'</b><div class="small">Respuesta: '+esc(m.a)+'</div></div><button class="x" data-del="'+i+'">Borrar</button></div>').join(''):''}
+$('fSave').addEventListener('click',()=>{const q=$('fQ').value.trim(),a=$('fA').value.trim();if(!q||!a){$('fMsg').textContent='Escribe la pregunta y la respuesta.';return}
+  const o=[a,$('fO1').value.trim(),$('fO2').value.trim()].filter(Boolean);
+  S.mine.push({id:'mio_'+Date.now().toString(36),q:q,a:a,o:o.length>1?o:[],h:[$('fH').value.trim()].filter(Boolean),ex:$('fE').value.trim()});save();
+  ['fQ','fA','fO1','fO2','fH','fE'].forEach(i=>$(i).value='');$('fMsg').textContent='¡Guardado! Ya aparece en «De papá y mamá».';renderParents()});
+$('mineList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const m=S.mine[+b.dataset.del];S.mine.splice(+b.dataset.del,1);if(m)delete S.res[m.id];save();renderParents()});
+$('reset').addEventListener('click',()=>{$('reset').hidden=true;$('resetAsk').hidden=false});
+$('resetNo').addEventListener('click',()=>{$('reset').hidden=false;$('resetAsk').hidden=true});
+$('resetYes').addEventListener('click',()=>{S.res={};S.stars=0;save();renderParents()});
+
+renderHome();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body>
+</html>
